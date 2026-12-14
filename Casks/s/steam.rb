@@ -21,11 +21,10 @@ cask "steam" do
       manifest_version = page[/["']version["']\s+["']([^"']+)["']/i, 1]
       next if manifest_version.blank?
 
-      cask = CaskLoader.load(__FILE__)
-      app_version = Homebrew::Livecheck::Strategy::ExtractPlist.find_versions(
-        cask:,
-        url:  "https://client-update.steamstatic.com/appdmg_osx.zip.#{hash}",
-      )[:matches].values.max
+      app_version = strategy_matches(
+        :extract_plist,
+        url: "https://client-update.steamstatic.com/appdmg_osx.zip.#{hash}",
+      ).values.max
       next if app_version.blank?
 
       "#{app_version},#{manifest_version},#{hash}"
